@@ -1,0 +1,3 @@
+/* Existing Young Engineers logo color family, not the autumn camp theme.
+   CSS values are derived from the supplied brand asset; adjust here if an official brand guide is supplied. */
+:root{--blue:#00659b;--blue-dark:#00496e;--blue-light:#eaf6ff;--red:#ed0647;--green:#65a62e;--yellow:#ffcb05;--ink:#132e43;--muted:#536777;--line:#dce6ee;--surface:#f5f9fc;--white:#fff;--radius:24px;--shadow:0 12px 36px #16344c0b;}
