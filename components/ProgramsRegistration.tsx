@@ -1,13 +1,61 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
-import { programs } from "../content/programs";
+import { programs, type Program } from "../content/programs";
 import RegistrationForm from "./RegistrationForm";
 import Icon from "./Icon";
+
+function ProgramDetails({ program }: { program: Program }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const dialogId = `program-details-${program.id}`;
+  const titleId = `${dialogId}-title`;
+
+  return (
+    <div className="program-details">
+      <button
+        type="button"
+        className="program-more"
+        aria-haspopup="dialog"
+        aria-label={`Më shumë për ${program.name}`}
+        {...{ commandfor: dialogId, command: "show-modal" }}
+        onClick={(event) => {
+          if (!("commandForElement" in event.currentTarget)) dialog.current?.showModal();
+        }}
+      >
+        Më shumë... <Icon name="arrow" size={15} />
+      </button>
+      <dialog id={dialogId} ref={dialog} className="program-dialog" aria-labelledby={titleId}>
+        <form method="dialog">
+          <button type="submit" className="program-dialog-close" aria-label="Mbyll" autoFocus>
+            <Icon name="close" size={22} />
+          </button>
+        </form>
+        <div className="program-dialog-art">
+          <Image
+            src="/images/program-workshop.webp"
+            alt=""
+            fill
+            sizes="(max-width: 632px) calc(100vw - 32px), 600px"
+          />
+        </div>
+        <div className="program-dialog-body">
+          <p className="program-dialog-category">{program.category}</p>
+          <h3 id={titleId}>{program.name}</h3>
+          <div className="program-dialog-meta">
+            <span><Icon name="people" size={16} />{program.ages}</span>
+            {program.duration && <span><Icon name="clock" size={16} />{program.duration}</span>}
+          </div>
+          <p>{program.details}</p>
+        </div>
+      </dialog>
+    </div>
+  );
+}
+
 export default function ProgramsRegistration() {
  const [selected,setSelected]=useState("");
  return <>
- <section className="section programs" id="programet"><div className="container"><div className="sale-banner" role="note" aria-label="10 për qind zbritje për regjistrimet deri më 24 dhjetor"><div className="sale-brand"><Image src="/images/logo.png" alt="Young Engineers Prishtina" width={260} height={135}/></div><div className="sale-divider" aria-hidden="true"/><div className="sale-offer"><span className="sale-rays" aria-hidden="true">✦</span><strong>-10% zbritje</strong><span className="sale-swoosh" aria-hidden="true"/></div><div className="sale-deadline"><span className="sale-calendar" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="4" y="7" width="24" height="21" rx="3"/><path d="M10 4v6m12-6v6M4 13h24M10 18h2m4 0h2m4 0h2m-14 5h2m4 0h2"/></svg></span><div><span>për regjistrimet deri më</span><strong>24 dhjetor</strong></div></div><div className="sale-robot-wrap"><Image className="sale-robot" src="/images/ai-ek.png" alt="Roboti Young Engineers" width={230} height={230}/><span className="sale-spark" aria-hidden="true">✦</span></div></div><div className="section-heading"><div><span className="eyebrow"><i/> MËSO. NDËRTO. KRIJO.</span><h2>Një program për çdo <span>kuriozitet.</span></h2><p>Zbuloni programet tona të inxhinierisë, robotikës dhe kodimit.</p></div></div><div className="program-grid">{programs.map(p=><article className={`program-card ${p.color}`} key={p.id}><div className="program-art"><span className="category">{p.category}</span><Image src={p.image} alt="Ilustrim i projektit STEM" width={400} height={220} sizes="(max-width: 600px) 90vw, (max-width: 1000px) 45vw, 25vw"/></div><div className="program-body"><div className="program-meta"><span><Icon name="people" size={16}/>{p.ages}</span>{p.duration&&<span><Icon name="clock" size={16}/>{p.duration}</span>}</div><h3>{p.name}</h3><p>{p.description}</p><div className="skills">{p.skills.map(s=><span key={s}>{s}</span>)}</div><a href="#regjistrimi" onClick={()=>setSelected(p.id)} className="program-button">Regjistrohu <Icon name="arrow" size={19}/></a></div></article>)}</div></div></section>
+ <section className="section programs" id="programet"><div className="container"><div className="section-heading"><div><span className="eyebrow"><i/> MËSO. NDËRTO. KRIJO.</span><h2>Një program për çdo <span>kuriozitet.</span></h2><p>Zbuloni programet tona të inxhinierisë, robotikës dhe kodimit.</p></div></div><div className="program-grid">{programs.map(p=><article className={`program-card ${p.color}`} key={p.id}><div className="program-art"><span className="category">{p.category}</span><Image src={p.image} alt="Ilustrim i projektit STEM" width={400} height={220} sizes="(max-width: 600px) 90vw, (max-width: 1000px) 45vw, 25vw"/></div><div className="program-body"><div className="program-meta"><span><Icon name="people" size={16}/>{p.ages}</span>{p.duration&&<span><Icon name="clock" size={16}/>{p.duration}</span>}</div><h3>{p.name}</h3><p>{p.description}</p><ProgramDetails program={p}/><a href="#regjistrimi" onClick={()=>setSelected(p.id)} className="program-button">Regjistrohu <Icon name="arrow" size={19}/></a></div></article>)}</div></div></section>
  <section className="section registration" id="regjistrimi"><div className="container registration-layout"><div className="registration-copy"><span className="eyebrow light"><i/> FILLIMI I NJË AVENTURE</span><h2>Ide të vogla.<br/><em>Mundësi të mëdha.</em></h2><p>Ndihmojeni fëmijën tuaj të zbulojë botën e teknologjisë dhe inxhinierisë. Plotësoni formularin dhe ne do t'ju kontaktojmë për detajet.</p><div className="steps">{[["01","Zgjidh programin","Sipas moshës dhe interesave."],["02","Plotëso formularin","Na dërgo të dhënat e kontaktit."],["03","Prit konfirmimin","Ekipi ynë do t'ju kontaktojë."]].map(([n,t,d])=><div key={n}><span>{n}</span><div><strong>{t}</strong><p>{d}</p></div></div>)}</div><small>Kërkesa nuk garanton një vend derisa ekipi ta konfirmojë.</small></div><RegistrationForm selected={selected} onSelect={setSelected}/></div></section>
  </>;
 }
